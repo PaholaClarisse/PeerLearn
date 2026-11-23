@@ -17,7 +17,6 @@ import javax.swing.BorderFactory;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import modele.Utilisateur;
 import service.GestionTutorat;
@@ -28,7 +27,7 @@ public class PanneauConnexion extends JPanel {
     private final Fenetre fenetre;
     private final GestionTutorat service;
     private final JTextField champEmail = new JTextField(24);
-    private final JPasswordField champMdp = new JPasswordField(24);
+    private final ChampMotDePasse champMdp = new ChampMotDePasse(24);
     private final Bouton boutonConnexion = new Bouton("Se connecter").principal();
     private final Bouton boutonInscription = new Bouton("Créer un compte");
 
@@ -42,7 +41,6 @@ public class PanneauConnexion extends JPanel {
 
         // Propriétés reconnues par FlatLaf si présent ; sans effet sinon
         champEmail.putClientProperty("JTextField.placeholderText", "prenom.nom@univ-tours.fr");
-        champMdp.putClientProperty("JPasswordField.showRevealButton", Boolean.TRUE);
 
         boutonConnexion.addActionListener(e -> connecter());
         champEmail.addActionListener(e -> champMdp.requestFocusInWindow()); // Entrée : champ suivant
@@ -53,6 +51,7 @@ public class PanneauConnexion extends JPanel {
     public void preremplir(String email) {
         champEmail.setText(email);
         champMdp.setText("");
+        champMdp.masquer();
         champMdp.requestFocusInWindow();
     }
 

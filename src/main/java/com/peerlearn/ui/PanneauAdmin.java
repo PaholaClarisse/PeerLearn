@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import javax.swing.JPanel;
 import modele.Utilisateur;
 import service.GestionTutorat;
+import service.ProfilService;
 
 /** Écran de l'administration : supervision du dispositif. */
 public class PanneauAdmin extends JPanel {
@@ -24,7 +25,7 @@ public class PanneauAdmin extends JPanel {
 
         nav.section("Gestion");
         nav.ajouter("Matières", new PanneauMatieres(service, admin));
-        nav.ajouter("Tuteurs", new PanneauTuteurs(service, admin));
+        nav.ajouter("Tuteurs", new PanneauTuteurs(service, admin, new ProfilService()));
 
         nav.section("Compte");
         PanneauNotifications notifications = new PanneauNotifications(service, admin);

@@ -752,6 +752,14 @@ public ArrayList<String> mesNotifications(Utilisateur connecte) {
     return resultat;
 }
 
+/** Notifications complètes (identifiant, message, date, lue ou non) : permet de supprimer une notification précise. */
+public ArrayList<Notification> mesNotificationsDetaillees(Utilisateur connecte) {
+    if (connecte == null) {
+        throw new RegleGestionException("Vous devez être connecté.");
+    }
+    return notificationDAO.listerParUtilisateur(connecte.getId());
+}
+
 public int nombreNotificationsNonLues(Utilisateur connecte) {
     if (connecte == null) {
         throw new RegleGestionException("Vous devez être connecté.");
@@ -800,4 +808,3 @@ public void changerMotDePasse(Utilisateur connecte, String ancien, String nouvea
     notifier(u, "Votre mot de passe a été modifié.");
 }
 }
-

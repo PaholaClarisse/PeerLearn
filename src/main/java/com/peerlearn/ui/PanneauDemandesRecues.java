@@ -15,12 +15,14 @@ import modele.Demande;
 import modele.Etudiant;
 import modele.StatutDemande;
 import service.GestionTutorat;
+import service.ProfilService;
 
 /** Espace tuteur : demandes reçues (accepter / refuser) et liste de mes tutorés. */
 public class PanneauDemandesRecues extends JPanel implements Actualisable {
 
     private final GestionTutorat service;
     private final Etudiant connecte;
+    private final ProfilService profils;
     private final Libelles.ModeleTable modeleDemandes =
             new Libelles.ModeleTable("Tutoré", "Matière", "Date", "Statut");
     private final Libelles.ModeleTable modeleTutores =
@@ -31,13 +33,15 @@ public class PanneauDemandesRecues extends JPanel implements Actualisable {
     private final JCheckBox seulementEnAttente = new JCheckBox("Seulement les demandes en attente", true);
     private final JButton boutonAccepter = new Bouton("Accepter");
     private final JButton boutonRefuser = new Bouton("Refuser");
+    private final JButton boutonProfil = new Bouton("Profil du tutoré");
     private final JButton boutonActualiser = new Bouton("Actualiser");
     private ArrayList<Demande> toutes = new ArrayList<>();
     private ArrayList<Demande> affichees = new ArrayList<>();
 
-    public PanneauDemandesRecues(GestionTutorat service, Etudiant connecte) {
+    public PanneauDemandesRecues(GestionTutorat service, Etudiant connecte, ProfilService profils) {
         this.service = service;
         this.connecte = connecte;
+        this.profils = profils;
         setLayout(new BorderLayout(8, 8));
         setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
 
@@ -46,6 +50,7 @@ public class PanneauDemandesRecues extends JPanel implements Actualisable {
         JPanel haut = new JPanel(new BorderLayout());
         haut.add(seulementEnAttente, BorderLayout.WEST);
         JPanel boutons = new JPanel();
+        boutons.add(boutonProfil);
         boutons.add(boutonAccepter);
         boutons.add(boutonRefuser);
         boutons.add(boutonActualiser);
@@ -67,6 +72,7 @@ public class PanneauDemandesRecues extends JPanel implements Actualisable {
         seulementEnAttente.addActionListener(e -> afficher());
         boutonActualiser.addActionListener(e -> actualiser());
         boutonAccepter.addActionListener(e -> accepter());
+        boutonProfil.addActionListener(e -> voirProfil());
         boutonRefuser.addActionListener(e -> refuser());
     }
 
@@ -102,6 +108,12 @@ public class PanneauDemandesRecues extends JPanel implements Actualisable {
             return null;
         }
         return affichees.get(ligne);
+    }
+
+    private void voirProfil() {
+        Demande d = selection();
+        if (d == null) return;
+        FicheProfil.afficher(this, profils, d.getTutore(), "Tutoré");
     }
 
     private void accepter() {

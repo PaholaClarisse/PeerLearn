@@ -99,6 +99,13 @@ final class Icones {
                 r.moveTo(9, 4); r.curveTo(11, 2, 14, 2, 16, 3); r.lineTo(16, 14); r.curveTo(14, 13, 11, 13, 9, 15);
                 g.draw(r);
             }
+            case "Mon profil" -> { // carte d'identité
+                g.drawRoundRect(1, 3, 16, 12, 3, 3);
+                g.drawOval(4, 6, 4, 4);
+                g.drawArc(3, 11, 6, 5, 0, 180);
+                g.drawLine(11, 7, 15, 7);
+                g.drawLine(11, 10, 15, 10);
+            }
             case "Tuteurs" -> { // deux personnes
                 g.drawOval(2, 3, 6, 6);
                 g.drawArc(0, 11, 10, 8, 0, 180);

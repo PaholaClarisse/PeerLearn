@@ -55,6 +55,11 @@ public final class Dialogue {
         return afficher(parent, Type.FORMULAIRE, titre, null, contenu, libelleOk, "Annuler");
     }
 
+    /** Fiche d'information avec un contenu libre et un seul bouton « Fermer ». */
+    public static void fiche(Component parent, String titre, JComponent contenu) {
+        afficher(parent, Type.FORMULAIRE, titre, null, contenu, "Fermer", null);
+    }
+
     // ------------------------------------------------------------------ interne
 
     private static boolean afficher(Component parent, Type type, String titre, String message,

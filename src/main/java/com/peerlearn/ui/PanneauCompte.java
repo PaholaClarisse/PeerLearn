@@ -9,7 +9,6 @@ import java.awt.Insets;
 import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import modele.Etudiant;
 import modele.Utilisateur;
 import service.GestionTutorat;
@@ -19,9 +18,10 @@ public class PanneauCompte extends JPanel {
 
     private final GestionTutorat service;
     private final Utilisateur connecte;
-    private final JPasswordField ancien = new JPasswordField(22);
-    private final JPasswordField nouveau = new JPasswordField(22);
-    private final JPasswordField confirmation = new JPasswordField(22);
+    private final ChampMotDePasse ancien = new ChampMotDePasse(22);
+    private final ChampMotDePasse nouveau = new ChampMotDePasse(22);
+    private final ChampMotDePasse confirmation = new ChampMotDePasse(22);
+    private final ChecklistMdp regles = new ChecklistMdp(nouveau);
     private final Bouton boutonModifier = new Bouton("Modifier le mot de passe").principal();
 
     public PanneauCompte(GestionTutorat service, Utilisateur connecte) {
@@ -64,9 +64,11 @@ public class PanneauCompte extends JPanel {
         c.gridy = ligne++;
         carte.add(ancien, c);
         c.gridy = ligne++;
-        carte.add(etiquette("Nouveau mot de passe (8 caractères minimum)"), c);
+        carte.add(etiquette("Nouveau mot de passe"), c);
         c.gridy = ligne++;
         carte.add(nouveau, c);
+        c.gridy = ligne++;
+        carte.add(regles, c);
         c.gridy = ligne++;
         carte.add(etiquette("Confirmer le nouveau mot de passe"), c);
         c.gridy = ligne++;
@@ -98,9 +100,10 @@ public class PanneauCompte extends JPanel {
             return;
         }
         Taches.executer(this, () -> { service.changerMotDePasse(connecte, a, n); return null; }, r -> {
-            ancien.setText("");
-            nouveau.setText("");
-            confirmation.setText("");
+            for (ChampMotDePasse champ : new ChampMotDePasse[] {ancien, nouveau, confirmation}) {
+                champ.setText("");
+                champ.masquer();
+            }
             Taches.info(this, "Votre mot de passe a été modifié.");
         });
     }

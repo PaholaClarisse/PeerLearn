@@ -10,7 +10,6 @@ import java.awt.Insets;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import service.GestionTutorat;
 
@@ -25,8 +24,9 @@ public class PanneauInscription extends JPanel {
     private final JTextField email = new JTextField(24);
     private final JTextField prenom = new JTextField(24);
     private final JTextField nom = new JTextField(24);
-    private final JPasswordField mdp = new JPasswordField(24);
-    private final JPasswordField confirmation = new JPasswordField(24);
+    private final ChampMotDePasse mdp = new ChampMotDePasse(24);
+    private final ChampMotDePasse confirmation = new ChampMotDePasse(24);
+    private final ChecklistMdp regles = new ChecklistMdp(mdp);
     private final Bouton valider = new Bouton("Créer mon compte").principal();
     private final Bouton retour = new Bouton("Retour à la connexion");
 
@@ -38,8 +38,6 @@ public class PanneauInscription extends JPanel {
         add(formulaire());
 
         email.putClientProperty("JTextField.placeholderText", "prenom.nom@univ-tours.fr");
-        mdp.putClientProperty("JPasswordField.showRevealButton", Boolean.TRUE);
-        confirmation.putClientProperty("JPasswordField.showRevealButton", Boolean.TRUE);
 
         valider.addActionListener(e -> inscrire());
         retour.addActionListener(e -> fenetre.afficherConnexion());
@@ -48,7 +46,11 @@ public class PanneauInscription extends JPanel {
 
     /** Vide les champs : appelé à chaque affichage de la page. */
     public void reinitialiser() {
-        for (JTextField c : new JTextField[] {email, prenom, nom, mdp, confirmation}) c.setText("");
+        for (JTextField c : new JTextField[] {email, prenom, nom}) c.setText("");
+        mdp.setText("");
+        mdp.masquer();
+        confirmation.setText("");
+        confirmation.masquer();
         email.requestFocusInWindow();
     }
 
@@ -58,7 +60,7 @@ public class PanneauInscription extends JPanel {
 
         JPanel colonne = new JPanel(new GridBagLayout());
         colonne.setOpaque(false);
-        colonne.setPreferredSize(new Dimension(340, 560));
+        colonne.setPreferredSize(new Dimension(340, 660));
 
         GridBagConstraints c = new GridBagConstraints();
         c.gridx = 0;
@@ -75,7 +77,7 @@ public class PanneauInscription extends JPanel {
         c.gridy = y++; c.insets = new Insets(0, 0, 22, 0);
         colonne.add(Style.aide("Votre adresse doit figurer dans la liste de l'université."), c);
 
-        String[] noms = {"Adresse institutionnelle", "Prénom", "Nom", "Mot de passe (8 caractères minimum)", "Confirmer le mot de passe"};
+        String[] noms = {"Adresse institutionnelle", "Prénom", "Nom", "Mot de passe", "Confirmer le mot de passe"};
         JComponent[] champs = {email, prenom, nom, mdp, confirmation};
         for (int i = 0; i < champs.length; i++) {
             JLabel l = new JLabel(noms[i]);
@@ -83,8 +85,12 @@ public class PanneauInscription extends JPanel {
             l.setForeground(Theme.TEXTE_DISCRET);
             c.gridy = y++; c.insets = new Insets(0, 0, 4, 0);
             colonne.add(l, c);
-            c.gridy = y++; c.insets = new Insets(0, 0, 12, 0);
+            c.gridy = y++; c.insets = new Insets(0, 0, champs[i] == mdp ? 6 : 12, 0);
             colonne.add(champs[i], c);
+            if (champs[i] == mdp) {
+                c.gridy = y++; c.insets = new Insets(0, 0, 12, 0);
+                colonne.add(regles, c);
+            }
         }
 
         c.gridy = y++; c.insets = new Insets(12, 0, 14, 0);

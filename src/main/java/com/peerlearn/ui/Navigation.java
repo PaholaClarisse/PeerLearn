@@ -42,6 +42,8 @@ public class Navigation extends JPanel {
     private final Timer minuteur = new Timer(20_000, e -> rafraichirBadge());
     private String courant;
     private String entreeNotifications;
+    /** Pages accessibles tant que le profil n'est pas complété (null = aucune restriction). */
+    private java.util.Set<String> autorisees;
 
     public Navigation(String utilisateur, String role, Runnable deconnexion, Callable<Integer> compteur) {
         this.compteur = compteur;
@@ -100,6 +102,24 @@ public class Navigation extends JPanel {
         this.entreeNotifications = titreEntree;
     }
 
+    /**
+     * Tant que le profil n'est pas complété, seules ces pages sont accessibles ; les autres entrées
+     * sont grisées et affichent une explication au clic.
+     */
+    public void restreindre(String... pagesAutorisees) {
+        autorisees = new java.util.HashSet<>(java.util.Arrays.asList(pagesAutorisees));
+        liste.repaint();
+    }
+
+    public void leverRestriction() {
+        autorisees = null;
+        liste.repaint();
+    }
+
+    private boolean verrouille(String titre) {
+        return autorisees != null && !autorisees.contains(titre);
+    }
+
     /** Affiche la première entrée. À appeler une fois toutes les pages ajoutées. */
     public void demarrer() {
         if (!entrees.isEmpty()) {
@@ -112,7 +132,15 @@ public class Navigation extends JPanel {
     public void selectionner(String titre) {
         Entree e = entrees.get(titre);
         if (e == null) return;
-        if (courant != null) entrees.get(courant).setSelectionne(false);
+        if (verrouille(titre)) {
+            Dialogue.info(this, "Complétez d'abord votre profil pour accéder à cette page.");
+            return;
+        }
+        if (courant != null) {
+            Entree ancienne = entrees.get(courant);
+            ancienne.setSelectionne(false);
+            if (!courant.equals(titre) && ancienne.page instanceof Quittable q) q.quitter();
+        }
         courant = titre;
         e.setSelectionne(true);
         titrePage.setText(titre);
@@ -214,7 +242,7 @@ public class Navigation extends JPanel {
             }
             g.setFont(Theme.police(13, selectionne ? Font.BOLD : Font.PLAIN));
             FontMetrics fm = g.getFontMetrics();
-            g.setColor(selectionne ? Color.WHITE : Theme.MENU_TEXTE);
+            g.setColor(selectionne ? Color.WHITE : (verrouille(titre) ? Theme.MENU_DISCRET : Theme.MENU_TEXTE));
             Icones.dessiner(g, titre, 14, (h - 18) / 2);
             g.setFont(Theme.police(13, selectionne ? Font.BOLD : Font.PLAIN));
             g.drawString(titre, 44, (h - fm.getHeight()) / 2 + fm.getAscent());
